@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1024014968037",
+    "project_id": "odontoagenda-831b5",
+    "storage_bucket": "odontoagenda-831b5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1024014968037:android:7743863b35aeedd90f600c",
+        "android_client_info": {
+          "package_name": "com.jordi.odontoagenda"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBCBWpcs-uFIFDsNvtmiGCZUq-X0-GpEy4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
