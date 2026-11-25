@@ -10,10 +10,9 @@ class AuthRepository {
     private val auth = FirebaseAuth.getInstance()
     private val db = FirebaseFirestore.getInstance()
     private val usersCollection = db.collection("users")
+
     val currentUserId: String?
         get() = auth.currentUser?.uid
-
-    // REGISTRAR USUARIO + GUARDAR SU ROL EN FIRESTORE
 
     suspend fun registerUser(
         nombre: String,
@@ -33,6 +32,7 @@ class AuthRepository {
                 rol = rol.name
             )
             usersCollection.document(uid).set(newUser).await()
+            // Envía el enlace de verificación. El acceso lo bloquea el ViewModel hasta que lo confirme
             authResult.user?.sendEmailVerification()?.await()
             Result.success(newUser)
         } catch (e: Exception) {
@@ -40,7 +40,6 @@ class AuthRepository {
         }
     }
 
-    // INICIAR SESIÓN Y LEER QUÉ ROL TIENE (PACIENTE O TRABAJADOR)
     suspend fun loginUser(email: String, pass: String): Result<User> {
         return try {
             val authResult = auth.signInWithEmailAndPassword(email, pass).await()
@@ -54,7 +53,7 @@ class AuthRepository {
         }
     }
 
-    // RECUPERAR DATOS DEL USUARIO ACTUAL (para cuando abre la app ya logueado)
+    // Recupera el rol desde Firestore al abrir la app con una sesión ya iniciada
     suspend fun getCurrentUserData(): Result<User> {
         val uid = currentUserId ?: return Result.failure(Exception("No hay sesión"))
         return try {
@@ -67,12 +66,11 @@ class AuthRepository {
         }
     }
 
-    // ¿EL USUARIO CON SESIÓN ABIERTA YA HA VERIFICADO SU CORREO?
     fun correoVerificado(): Boolean {
         return auth.currentUser?.isEmailVerified == true
     }
 
-    // BOTÓN "YA HE VERIFICADO": recargar el usuario desde Firebase para ver si ya pulsó el enlace
+    // Fuerza la recarga desde Firebase para actualizar el estado isEmailVerified
     suspend fun comprobarVerificacion(): Result<Boolean> {
         return try {
             auth.currentUser?.reload()?.await()
@@ -82,7 +80,6 @@ class AuthRepository {
         }
     }
 
-    // BOTÓN "REENVIAR CORREO"
     suspend fun reenviarCorreoVerificacion(): Result<Unit> {
         return try {
             auth.currentUser?.sendEmailVerification()?.await()
@@ -92,7 +89,6 @@ class AuthRepository {
         }
     }
 
-    // OBTENER LISTA DE ODONTÓLOGOS/TRABAJADORES (para que el paciente elija con quién pedir cita)
     suspend fun getWorkers(): Result<List<User>> {
         return try {
             val snapshot = usersCollection

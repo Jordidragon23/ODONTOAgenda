@@ -11,5 +11,5 @@ val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
 
 // Tus colores personalizados para la clínica
-val PrimaryClinic = Color(0xFF00796B)
+val PrimaryClinic = Color(0xFF3F7F8C)
 val SecondaryClinic = Color(0xFF004D40)
