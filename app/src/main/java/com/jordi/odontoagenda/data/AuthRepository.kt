@@ -33,36 +33,65 @@ class AuthRepository {
                 rol = rol.name
             )
             usersCollection.document(uid).set(newUser).await()
+            authResult.user?.sendEmailVerification()?.await()
             Result.success(newUser)
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
+
     // INICIAR SESIÓN Y LEER QUÉ ROL TIENE (PACIENTE O TRABAJADOR)
     suspend fun loginUser(email: String, pass: String): Result<User> {
-        return try{
+        return try {
             val authResult = auth.signInWithEmailAndPassword(email, pass).await()
             val uid = authResult.user?.uid ?: throw Exception("Error al generar el UID")
             val snapshot = usersCollection.document(uid).get().await()
-                ?: throw Exception("El usuario no tiene datos registardos en la clínica.")
-            val user = snapshot.toObject(User::class.java) ?: throw Exception("No se pudo obtener los datos del usuario")
+            val user = snapshot.toObject(User::class.java)
+                ?: throw Exception("El usuario no tiene datos registrados en la clínica.")
             Result.success(user)
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
+
     // RECUPERAR DATOS DEL USUARIO ACTUAL (para cuando abre la app ya logueado)
     suspend fun getCurrentUserData(): Result<User> {
         val uid = currentUserId ?: return Result.failure(Exception("No hay sesión"))
         return try {
             val snapshot = usersCollection.document(uid).get().await()
-            val user = snapshot.toObject(User::class.java) ?: throw Exception("No se pudo obtener los datos del usuario")
+            val user = snapshot.toObject(User::class.java)
+                ?: throw Exception("No se pudo obtener los datos del usuario")
             Result.success(user)
-            }
-            catch(e: Exception) {
-                Result.failure(e)
-            }
+        } catch (e: Exception) {
+            Result.failure(e)
         }
+    }
+
+    // ¿EL USUARIO CON SESIÓN ABIERTA YA HA VERIFICADO SU CORREO?
+    fun correoVerificado(): Boolean {
+        return auth.currentUser?.isEmailVerified == true
+    }
+
+    // BOTÓN "YA HE VERIFICADO": recargar el usuario desde Firebase para ver si ya pulsó el enlace
+    suspend fun comprobarVerificacion(): Result<Boolean> {
+        return try {
+            auth.currentUser?.reload()?.await()
+            Result.success(correoVerificado())
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    // BOTÓN "REENVIAR CORREO"
+    suspend fun reenviarCorreoVerificacion(): Result<Unit> {
+        return try {
+            auth.currentUser?.sendEmailVerification()?.await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     // OBTENER LISTA DE ODONTÓLOGOS/TRABAJADORES (para que el paciente elija con quién pedir cita)
     suspend fun getWorkers(): Result<List<User>> {
         return try {
@@ -75,6 +104,7 @@ class AuthRepository {
             Result.failure(e)
         }
     }
+
     fun logout() {
         auth.signOut()
     }
