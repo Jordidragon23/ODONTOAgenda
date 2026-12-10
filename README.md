@@ -18,3 +18,4 @@ Aplicación Android nativa para gestionar reservas de citas en clínicas dentale
 1. Abrir el proyecto en **Android Studio** y sincronizar las dependencias con Gradle.
 2. El proyecto incluye `app/google-services.json`, conectado al Firebase de la app. Para usar otro proyecto de Firebase, sustituirlo por el suyo (con Authentication por correo/contraseña y Cloud Firestore activos).
 3. Ejecutar la aplicación en un emulador o dispositivo con **Android 9.0 (API 28)** o superior.## 
+4. Para lanzar los tests unitarios: clic derecho sobre `HorarioTest` → **Run 'HorarioTest'**.
