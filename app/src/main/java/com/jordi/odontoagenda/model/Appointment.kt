@@ -11,7 +11,11 @@ data class Appointment(
     val trabajadorId: String = "",
     val trabajadorNombre: String = "",
     val fecha: String = "",
-    val hora: String = "",
+    val horaInicio: String = "",
+    val horaFin: String = "",
+    val tipoCita: String = TipoCita.REVISION.name,
+    val duracionMinutos: Int = 20,
     val motivo: String = "Revisión general",
+    val notasPaciente: String = "",
     val estado: String = AppointmentStatus.CONFIRMADA.name
 )
